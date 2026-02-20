@@ -19,15 +19,15 @@ import WeiboScraper from "./WeiboScraper.js";
       .catch((error) => logger.error(error, "Failed to send notification"));
   });
 
-  while (true) {
-    try {
+  try {
+    while (true) {
       await scraper.update();
       await scraper.sleep(15_000);
-    } catch (error) {
-      logger.error(error, "Error occurred during scraping, exiting...");
-      break;
     }
+  } catch (error) {
+    logger.error(error, "Error occurred during scraping, exiting...");
+    await scraper.close();
+    throw error;
   }
 
-  await scraper.close();
 })();
