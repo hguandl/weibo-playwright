@@ -215,7 +215,9 @@ export default class WeiboScraper {
       if (!request.url().includes("/api/container/getIndex")) {
         return;
       }
-      this.process(response);
+      this.process(response).catch((err) =>
+        logger.error(err, "Failed to process response"),
+      );
     });
 
     await this.page.goto(`https://m.weibo.cn/u/${this.uid}`);
