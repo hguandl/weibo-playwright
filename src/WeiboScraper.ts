@@ -121,6 +121,8 @@ export default class WeiboScraper {
       return;
     }
 
+    const prevTime = this.latestDate.getTime();
+
     for (const card of isCardList.data.data.cards) {
       if (card.card_type !== 9) {
         continue;
@@ -132,10 +134,11 @@ export default class WeiboScraper {
       }
 
       const date = new Date(mblog.created_at);
+      if (date.getTime() <= prevTime) {
+        continue;
+      }
       if (date.getTime() > this.latestDate.getTime()) {
         this.latestDate = date;
-      } else {
-        continue;
       }
 
       const text = mblog.text
