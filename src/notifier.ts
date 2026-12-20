@@ -15,7 +15,7 @@ export const notify_custom = async (
   const response = await fetch(url, {
     method: "POST",
     headers: {
-      "X-API-Key": token,
+      "X-API-Key": token ?? "",
     },
     body: new URLSearchParams(notification),
   });
