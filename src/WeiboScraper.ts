@@ -41,7 +41,10 @@ const CardListSchema = z.object({
     cards: z.array(
       z.object({
         card_type: z.number().optional(),
-        mblog: MblogSchema,
+        mblog: MblogSchema.optional().catch((ctx) => {
+          logger.warn({ issues: ctx.issues }, "Invalid mblog, skipped");
+          return undefined;
+        }),
       }),
     ),
   }),
@@ -112,6 +115,7 @@ export default class WeiboScraper {
 
     if (!this.latestDate) {
       for (const card of isCardList.data.data.cards) {
+        if (!card.mblog) continue;
         const date = new Date(card.mblog.created_at);
         if (!this.latestDate || date.getTime() > this.latestDate.getTime()) {
           this.latestDate = date;
@@ -129,7 +133,7 @@ export default class WeiboScraper {
       }
 
       const mblog = card.mblog;
-      if (mblog.retweeted_status) {
+      if (!mblog || mblog.retweeted_status) {
         continue;
       }
 
