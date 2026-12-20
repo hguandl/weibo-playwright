@@ -233,13 +233,9 @@ export default class WeiboScraper {
   };
 
   update = async () => {
-    if (!this.latestDate) {
+    if (!this.page) {
       await this.start();
       return;
-    }
-
-    if (!this.page) {
-      throw new Error("Page is not initialized.");
     }
 
     await this.page.reload();
