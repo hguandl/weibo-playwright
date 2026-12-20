@@ -1,3 +1,4 @@
+import { setTimeout } from "node:timers/promises";
 import { chromium, type Browser, type Page, type Response } from "playwright";
 import { z } from "zod";
 import logger from "./logging.js";
@@ -202,7 +203,7 @@ export default class WeiboScraper {
     }
   };
 
-  private start = async () => {
+  private initPage = async () => {
     if (!this.browser) {
       this.browser = await chromium.launch();
       this.ownsBrowser = true;
@@ -224,8 +225,7 @@ export default class WeiboScraper {
       );
     });
 
-    await this.page.goto(`https://m.weibo.cn/u/${this.uid}`);
-    await this.page.waitForLoadState("networkidle");
+    return this.page;
   };
 
   onNewMblog = (callback: NotifyCallback) => {
@@ -233,20 +233,32 @@ export default class WeiboScraper {
   };
 
   update = async () => {
-    if (!this.page) {
-      await this.start();
-      return;
+    const reload = this.page !== null;
+    const page = this.page ?? (await this.initPage());
+    const url = `https://m.weibo.cn/u/${this.uid}`;
+
+    const maxRetries = 3;
+    for (let attempt = 0; ; attempt++) {
+      try {
+        if (reload && attempt === 0) {
+          await page.reload();
+        } else {
+          await page.goto(url);
+        }
+        break;
+      } catch (error) {
+        if (attempt >= maxRetries) {
+          throw error;
+        }
+        logger.warn(
+          { err: error },
+          `Navigation failed, retrying in 3 seconds (${attempt + 1}/${maxRetries})`,
+        );
+        await setTimeout(3_000);
+      }
     }
 
-    await this.page.reload();
-    await this.page.waitForLoadState("networkidle");
-  };
-
-  sleep = async (timeout: number) => {
-    if (!this.page) {
-      throw new Error("Page is not initialized.");
-    }
-    await this.page.waitForTimeout(timeout);
+    await page.waitForLoadState("networkidle");
   };
 
   close = async () => {

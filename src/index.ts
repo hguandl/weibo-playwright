@@ -1,4 +1,5 @@
 import "dotenv/config";
+import { setTimeout } from "node:timers/promises";
 
 import logger from "./logging.js";
 import { notify_custom } from "./notifier.js";
@@ -22,12 +23,11 @@ import WeiboScraper from "./WeiboScraper.js";
   try {
     while (true) {
       await scraper.update();
-      await scraper.sleep(15_000);
+      await setTimeout(15_000);
     }
   } catch (error) {
     logger.error(error, "Error occurred during scraping, exiting...");
     await scraper.close();
     throw error;
   }
-
 })();
