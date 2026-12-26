@@ -205,7 +205,9 @@ export default class WeiboScraper {
 
   private initPage = async () => {
     if (!this.browser) {
-      this.browser = await chromium.launch();
+      this.browser = await chromium.launch({
+        args: ["--blink-settings=imagesEnabled=false"],
+      });
       this.ownsBrowser = true;
     }
     if (!this.page) {
